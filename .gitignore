@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Internal working notes, not part of the skill
+EndNote_Word_Skill_技术分析与Codex开发规范.docx
+reference skill.zip
+
+# Run artefacts
+snapshot.json
+probe.json
+*_plan.json
+*_report.json
+handoff.json
+verify_report.json
+*_pending.docx
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
