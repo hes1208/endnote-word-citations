@@ -1,10 +1,10 @@
 # endnote-word-citations
 
+**Language / 语言:** [中文](#中文) ｜ **English** ｜ [Full Chinese README →](README.md)
+
 **Give the literature review your AI just wrote real EndNote citations.**
 
 An AI-agent skill (WorkBuddy / Codex / Claude Code) that converts author–year text or empty table cells in a Word document into **EndNote Cite While You Write fields**, then verifies every position independently. The source document stays read-only; the EndNote library is never modified.
-
-[中文版](README.md)
 
 ---
 
@@ -248,3 +248,60 @@ MIT. See [LICENSE](LICENSE).
 ## Related skills
 
 `format-academic-docx` (typesetting normalisation), `audit-academic-docx-crossrefs` (cross-reference audit), `literature-sharing` (journal-club documents), `bilingual-web-docx` (bilingual documentation).
+
+---
+
+# 中文
+
+**语言 / Language:** **中文** ｜ [English](#endnote-word-citations) ｜ [完整中文版 / Full Chinese README →](README.md)
+
+**让 AI 写完的文献综述，拥有真正的 EndNote 动态引用。**
+
+一个面向 AI 编程助手的技能包：把 Word 文档里的作者–年份文本或空白表格单元格，批量转换为 EndNote Cite While You Write 动态字段，并逐位置核验转换结果。源文件只读，EndNote 文献库全程不被改动。
+
+### 它解决什么问题
+
+让 AI 写综述不难，难的是引用链：AI 写出 `(Smith et al., 2020)` 只是纯文本；投稿前要把 40 处换成 EndNote 域，换期刊样式还要全部重来。
+
+本技能把这条链拆成两段：AI 负责搜集文献并导出 RIS 或 EndNote XML；本技能负责把记录变成 Word 里的动态引用。
+
+**RIS / ENW 只解决"文献进库"，不解决"引用进文"。** 后者需要把 Word 字段与库记录做身份绑定。
+
+### 两种引用模式
+
+| | 模式一：作者–年份替换 | 模式二：表格映射 |
+|---|---|---|
+| 对象 | 正文、普通表格、题注中已存在的 `(Smith et al., 2020)` 文本 | 空白单元格，按"条目 → 文献"显式映射 |
+| 定位 | 按作者与年份在快照中匹配；歧义时用 `--evidence` 传 DOI 或完整标题 | `mapping.json` 直接指定标签或 RecNum |
+| 命令 | `run_pipeline.py dry-run` → `apply` | `fill_docx.py --dry-run` → `run_pipeline.py apply` |
+
+### 工作流
+
+1. **建立快照** —— EndNote 原生 XML 导出整组（首选），或用含真实 CWYW 字段的 Word 采集文档；RIS 仅提供 DOI 与题名证据，不含 `RecNum`。
+2. **生成计划** —— dry-run，不写文档；逐位置给出状态、候选与拟用引文。
+3. **审核** —— 仅当整组引用全部匹配时才替换。
+4. **应用与交接** —— 生成含临时引文的 `*_pending.docx`，状态置为 `READY_FOR_OPERATOR`。
+5. **独立核验** —— 检查位置、动态字段、保护条件与非引用内容。
+
+### 安全边界
+
+源 DOCX 只读，写入只落到新路径。EndNote 库、Group 成员、设置与输出样式不改。不解析 `.enl` 与 `.Data`。不代按 Update，不代选 Group。弹窗不自动处理。
+
+### 验证状态
+
+16 个回归测试通过。原生 XML 采集实测两个完整分组（102 与 113 条）。EndNote X9 真实 CWYW 实测，逐位置核对 90 处动态引用。环境为 Windows + EndNote X9 + Word 16.0。
+
+### 已知限制
+
+不自动执行 CWYW（安全取舍）。页眉、页脚、脚注、尾注、批注、文本框只报告或跳过。复杂参考文献布局与中文年份括号可能需人工复核。
+
+### 安装
+
+```powershell
+python -m pip install lxml
+Copy-Item -Recurse endnote-word-citations "$HOME\.workbuddy\skills\endnote-word-citations"
+```
+
+Python 3.9+。`pywin32` 仅 `probe_env.py` 需要；`python-docx` 仅回归测试需要。
+
+**完整中文文档见 [README.md](README.md)** —— 含完整命令参考、文件结构与设计取舍。

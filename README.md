@@ -1,10 +1,10 @@
 # endnote-word-citations
 
+**语言 / Language:** **中文** ｜ [English](#english) ｜ [完整英文版 / Full English README →](README.en.md)
+
 **让 AI 写完的文献综述，拥有真正的 EndNote 动态引用。**
 
 一个面向 AI 编程助手（WorkBuddy / Codex / Claude Code 等）的技能包：把 Word 文档里的作者–年份文本或空白表格单元格，批量转换为 **EndNote Cite While You Write 动态字段**，并逐位置核验转换结果。源文件只读，EndNote 文献库全程不被改动。
-
-[English version](README.en.md)
 
 ---
 
@@ -249,3 +249,66 @@ MIT License。见 [LICENSE](LICENSE)。
 ## 相关技能
 
 同系列的其他 AI 技能：`format-academic-docx`（格式统一）、`audit-academic-docx-crossrefs`（交叉引用核查）、`literature-sharing`（文献分享稿）、`bilingual-web-docx`（网页文档双语化）。
+
+---
+
+# English
+
+**Language / 语言:** [中文](#endnote-word-citations) ｜ **English** ｜ [Full Chinese README →](README.md)
+
+**Give the literature review your AI just wrote real EndNote citations.**
+
+An AI-agent skill (WorkBuddy / Codex / Claude Code) that converts author–year text or empty table cells in a Word document into **EndNote Cite While You Write fields**, then verifies every position independently. The source document stays read-only; the EndNote library is never modified.
+
+### What it solves
+
+Writing a literature review with an AI is easy. The citation chain is not:
+
+```
+AI writes (Smith et al., 2020)   →  plain text, not a citation
+Before submission                →  40 positions, 40 manual clicks
+Change journal style             →  start over
+```
+
+The skill splits the chain in two: the AI collects references and exports them as RIS or EndNote XML; this skill turns those records into live citations in Word.
+
+**RIS/ENW only moves bibliography data into a library — it does not put citations into a document.** That second step requires binding Word fields to specific library records.
+
+### Two citation modes
+
+| | Mode 1 — author–year replacement | Mode 2 — table mapping |
+|---|---|---|
+| Target | Existing `(Smith et al., 2020)` text in body paragraphs, plain tables, captions | Empty table cells, from an explicit item-to-reference mapping |
+| Positioning | Author + year matched against the snapshot; DOI or full title narrows ambiguity via `--evidence` | `mapping.json` specifies labels or RecNum directly |
+| Commands | `run_pipeline.py dry-run` → `apply` | `fill_docx.py --dry-run` → `run_pipeline.py apply` |
+
+### Workflow
+
+1. **Snapshot** — EndNote native XML export of the whole Group (preferred), or a scratch Word document with genuine CWYW fields. RIS supplies DOI and title evidence only; it carries no `RecNum`.
+2. **Plan** — dry run, nothing written; per-position report with status, candidates and planned citation.
+3. **Review** — a citation group is replaced only when every reference in it matches.
+4. **Apply & hand off** — writes `*_pending.docx` with temporary citations, then `READY_FOR_OPERATOR`.
+5. **Verify** — independent check of positions, dynamic fields, protection conditions and non-citation content.
+
+### Safety boundaries
+
+Source DOCX is read-only; all writes go to a new path. The EndNote library, Group membership, settings and output style are never modified. `.enl` and `.Data` are never parsed. Update is never pressed and Groups are never selected programmatically — those belong to the operator. Dialogs are never auto-dismissed.
+
+### Verification status
+
+16 regression cases pass. Native XML harvesting measured on two complete groups (102 and 113 records). Real EndNote X9 CWYW measured with **90 dynamic citations** verified position by position. Tested on Windows + EndNote X9 + Word 16.0; EndNote 20/21 and Word 365 are expected to work but not recorded version by version.
+
+### Known limitations
+
+CWYW itself is not automated (deliberate trade-off). Headers, footers, footnotes, endnotes, comments and text boxes are reported or skipped only. Complex bibliography layouts and Chinese year parentheses may require manual review.
+
+### Install
+
+```powershell
+python -m pip install lxml
+Copy-Item -Recurse endnote-word-citations "$HOME\.workbuddy\skills\endnote-word-citations"
+```
+
+Python 3.9+. `pywin32` only for `probe_env.py`; `python-docx` only for the regression tests.
+
+**Full documentation in English: [README.en.md](README.en.md)** — including complete command reference, file layout and design trade-offs.
